@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>רוזן ענק הביטוח - מעקב הצעות מחיר</title>
+<style>
+  :root{
+    --cream:#fff8f3;
+    --red:#d62828;
+    --red-dark:#a31818;
+    --red-light:#ffe3e0;
+    --ink:#3a2a25;
+    --gold:#e8a23b;
+    --line:#f0d6cc;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Tahoma, Arial, sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    padding:24px 16px 60px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  header{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    background:linear-gradient(135deg,var(--red),var(--red-dark));
+    border-radius:18px;
+    padding:18px 24px;
+    box-shadow:0 6px 18px rgba(214,40,40,.25);
+    color:#fff;
+    margin-bottom:22px;
+  }
+  .logo{
+    width:62px;height:62px;border-radius:50%;
+    background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:26px;color:var(--red);
+    flex-shrink:0;
+    border:3px solid var(--gold);
+  }
+  header h1{margin:0;font-size:22px;}
+  header p{margin:2px 0 0;font-size:13px;opacity:.9;}
+
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    justify-content:space-between;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px 16px;
+    margin-bottom:18px;
+  }
+  .controls .date-box{display:flex;align-items:center;gap:8px;font-weight:600;}
+  input[type="date"]{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:6px 10px;
+    font-size:14px;
+    color:var(--ink);
+    background:var(--cream);
+  }
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+    padding:8px 16px;
+    font-size:14px;
+    font-weight:600;
+    transition:transform .12s, box-shadow .12s;
+  }
+  button:active{transform:scale(.96);}
+  .btn-red{background:var(--red);color:#fff;}
+  .btn-red:hover{background:var(--red-dark);}
+  .btn-outline{background:#fff;border:1.5px solid var(--red);color:var(--red);}
+  .btn-outline:hover{background:var(--red-light);}
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    background:#fff;
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 3px 10px rgba(0,0,0,.05);
+  }
+  thead tr{background:var(--red);color:#fff;}
+  th,td{
+    padding:12px 10px;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+    font-size:15px;
+  }
+  th:first-child,td:first-child{text-align:right;padding-right:16px;}
+  tbody tr:nth-child(even){background:#fff8f3;}
+  tbody tr:hover{background:var(--red-light);}
+
+  input[type="text"].name-input{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:7px 10px;
+    font-size:15px;
+    font-weight:600;
+    color:var(--red-dark);
+    background:transparent;
+  }
+  input[type="text"].name-input:focus{
+    outline:none;
+    border-color:var(--red);
+    background:#fff;
+  }
+
+  .squares-cell{text-align:right !important;}
+  .squares-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+    align-items:center;
+    justify-content:flex-start;
+    direction:ltr;
+  }
+  .sq{
+    width:24px;height:24px;
+    border-radius:6px;
+    border:1.5px solid var(--red);
+    background:#fff;
+    cursor:pointer;
+    transition:background .12s, transform .1s;
+    flex-shrink:0;
+  }
+  .sq:hover{transform:scale(1.08);}
+  .sq.filled{background:var(--red);}
+  .sq-add{
+    width:24px;height:24px;
+    border-radius:6px;
+    border:1.5px dashed var(--gold);
+    background:#fff8ef;
+    color:var(--gold);
+    font-weight:800;
+    font-size:15px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .sq-add:hover{background:#fff1d9;}
+  .day-count{
+    font-weight:800;
+    color:var(--red-dark);
+    margin-right:4px;
+    min-width:18px;
+    display:inline-block;
+    text-align:center;
+  }
+
+  .total-badge{
+    display:inline-block;
+    min-width:34px;
+    background:var(--red-light);
+    color:var(--red-dark);
+    font-weight:800;
+    border-radius:20px;
+    padding:4px 10px;
+    font-size:15px;
+  }
+
+  .summary{
+    margin-top:24px;
+    background:#fff;
+    border-radius:14px;
+    border:1px solid var(--line);
+    padding:16px 20px;
+    box-shadow:0 3px 10px rgba(0,0,0,.05);
+  }
+  .summary h2{margin:0 0 12px;font-size:17px;color:var(--red-dark);}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .bar-label{width:90px;font-size:14px;font-weight:600;flex-shrink:0;text-align:right;}
+  .bar-track{flex:1;background:var(--line);border-radius:8px;height:16px;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:8px;transition:width .4s;}
+  .bar-count{width:30px;font-size:13px;font-weight:700;color:var(--red-dark);text-align:left;}
+
+  .status{
+    font-size:12px;
+    color:#9a6b62;
+    text-align:center;
+    margin-top:10px;
+    min-height:16px;
+  }
+
+  footer{
+    text-align:center;
+    font-size:12px;
+    color:#b08b80;
+    margin-top:30px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">ר</div>
+    <div>
+      <h1>רוזן ענק הביטוח</h1>
+      <p>מעקב יומי אחר הצעות מחיר שהתקבלו מהמשווקים</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="date-box">
+      📅 <span>תאריך:</span>
+      <input type="date" id="dateInput">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-outline" id="todayBtn">היום</button>
+      <button class="btn-red" id="resetBtn">איפוס ספירה ליום זה</button>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:30%;">שם המשווק</th>
+        <th>הצעות שהתקבלו היום (לחצי על ריבוע להוסיף/להוריד)</th>
+        <th style="width:18%;">סה״כ הצעות (כל הזמן)</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+  <div class="summary">
+    <h2>סיכום הצעות לכל משווק</h2>
+    <div id="summaryBars"></div>
+  </div>
+
+  <div class="status" id="statusMsg"></div>
+  <footer>הנתונים נשמרים אוטומטית בדפדפן שלך • רוזן ענק הביטוח</footer>
+</div>
+
+<script>
+const NUM_MARKETERS = 6;
+const dateInput = document.getElementById('dateInput');
+const tableBody = document.getElementById('tableBody');
+const summaryBars = document.getElementById('summaryBars');
+const statusMsg = document.getElementById('statusMsg');
+
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+let names = Array(NUM_MARKETERS).fill('');
+let dailyData = {}; // { "YYYY-MM-DD": [true,false,...] }
+
+function showStatus(msg){
+  statusMsg.textContent = msg;
+  setTimeout(()=>{ if(statusMsg.textContent === msg) statusMsg.textContent=''; }, 1500);
+}
+
+async function loadAll(){
+  try{
+    const savedNames = localStorage.getItem('rozen-marketer-names');
+    if(savedNames){
+      names = JSON.parse(savedNames);
+    }
+  }catch(e){ /* no names yet */ }
+
+  try{
+    const savedData = localStorage.getItem('rozen-daily-data');
+    if(savedData){
+      dailyData = JSON.parse(savedData);
+    }
+  }catch(e){ /* no data yet */ }
+
+  dateInput.value = todayStr();
+  render();
+}
+
+async function saveNames(){
+  try{
+    localStorage.setItem('rozen-marketer-names', JSON.stringify(names));
+  }catch(e){ showStatus('שגיאה בשמירת השמות'); }
+}
+
+async function saveDailyData(){
+  try{
+    localStorage.setItem('rozen-daily-data', JSON.stringify(dailyData));
+  }catch(e){ showStatus('שגיאה בשמירת הנתונים'); }
+}
+
+function getDayArray(date){
+  if(!dailyData[date]){
+    dailyData[date] = Array(NUM_MARKETERS).fill(0);
+  }
+  return dailyData[date];
+}
+
+function getTotalForMarketer(idx){
+  let total = 0;
+  for(const date in dailyData){
+    total += (dailyData[date][idx] || 0);
+  }
+  return total;
+}
+
+function render(){
+  const date = dateInput.value || todayStr();
+  const dayArr = getDayArray(date);
+
+  tableBody.innerHTML = '';
+  for(let i=0;i<NUM_MARKETERS;i++){
+    const tr = document.createElement('tr');
+
+    const nameTd = document.createElement('td');
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'name-input';
+    nameInput.placeholder = `משווק ${i+1}`;
+    nameInput.value = names[i] || '';
+    nameInput.addEventListener('change', async ()=>{
+      names[i] = nameInput.value.trim();
+      await saveNames();
+      renderSummary();
+      showStatus('השם נשמר');
+    });
+    nameTd.appendChild(nameInput);
+
+    const squaresTd = document.createElement('td');
+    squaresTd.className = 'squares-cell';
+    const squaresRow = document.createElement('div');
+    squaresRow.className = 'squares-row';
+
+    const count = dayArr[i] || 0;
+    const visibleCount = Math.max(count + 2, 9); // always show at least 9 squares
+
+    const countLabel = document.createElement('span');
+    countLabel.className = 'day-count';
+    countLabel.textContent = count;
+    squaresRow.appendChild(countLabel);
+
+    for(let s=0; s<visibleCount; s++){
+      const sq = document.createElement('div');
+      sq.className = 'sq' + (s < count ? ' filled' : '');
+      sq.title = s < count ? 'לחצי כדי להוריד לכאן' : 'לחצי כדי להוסיף';
+      sq.addEventListener('click', async ()=>{
+        // clicking a filled square trims count down to its index
+        // clicking an empty square sets count up to index+1
+        dayArr[i] = s < (dayArr[i]||0) ? s : s + 1;
+        await saveDailyData();
+        render();
+        showStatus('נשמר ✓');
+      });
+      squaresRow.appendChild(sq);
+    }
+
+    squaresTd.appendChild(squaresRow);
+
+    const totalTd = document.createElement('td');
+    const badge = document.createElement('span');
+    badge.className = 'total-badge';
+    badge.textContent = getTotalForMarketer(i);
+    totalTd.appendChild(badge);
+
+    tr.appendChild(nameTd);
+    tr.appendChild(squaresTd);
+    tr.appendChild(totalTd);
+    tableBody.appendChild(tr);
+  }
+
+  renderSummary();
+}
+
+function renderSummary(){
+  const totals = [];
+  let max = 1;
+  for(let i=0;i<NUM_MARKETERS;i++){
+    const t = getTotalForMarketer(i);
+    totals.push(t);
+    if(t > max) max = t;
+  }
+  summaryBars.innerHTML = '';
+  for(let i=0;i<NUM_MARKETERS;i++){
+    const label = names[i] && names[i].trim() ? names[i] : `משווק ${i+1}`;
+    const pct = Math.round((totals[i]/max)*100);
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-label">${label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="bar-count">${totals[i]}</div>
+    `;
+    summaryBars.appendChild(row);
+  }
+}
+
+dateInput.addEventListener('change', render);
+
+document.getElementById('todayBtn').addEventListener('click', ()=>{
+  dateInput.value = todayStr();
+  render();
+});
+
+document.getElementById('resetBtn').addEventListener('click', async ()=>{
+  const date = dateInput.value || todayStr();
+  dailyData[date] = Array(NUM_MARKETERS).fill(0);
+  await saveDailyData();
+  render();
+  showStatus('הווי-ים אופסו ליום זה');
+});
+
+loadAll();
+</script>
+</body>
+</html>
